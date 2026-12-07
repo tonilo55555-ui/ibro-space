@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IBRO SPACE</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#000;color:white;
+ font-family:Arial,sans-serif;min-height:100vh;
+}
+header{
+ height:75px;display:flex;align-items:center;
+ padding:0 22px;gap:17px;border-bottom:1px solid #171717;
+ position:sticky;top:0;background:#000;z-index:2;
+}
+.menu{font-size:27px}
+.logo{font-size:23px;font-weight:bold}
+.logo span{color:#ff7900}
+main{padding:22px 14px 110px}
+h2{font-size:18px;margin:5px 0 20px}
+#grid{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:30px 8px;
+}
+.app{
+ text-align:center;min-width:0;position:relative;
+}
+.app-icon{
+ width:76px;height:76px;border-radius:19px;
+ background:white;margin:auto;display:flex;
+ align-items:center;justify-content:center;
+ font-size:53px;font-weight:bold;color:#1877f2;
+ overflow:hidden;position:relative;
+}
+.instagram{
+ background:linear-gradient(40deg,#ffb000,#ff0069,#8a2be2);
+ color:white;font-size:43px;
+}
+.number{
+ position:absolute;right:0;bottom:0;
+ background:#e90019;color:white;
+ padding:4px 9px;font-size:12px;
+ transform:skew(-15deg);
+}
+.name{
+ font-size:12px;font-weight:bold;
+ margin-top:9px;overflow-wrap:anywhere;
+}
+.add{
+ position:fixed;bottom:30px;left:50%;
+ transform:translateX(-50%);
+ width:76px;height:76px;border:0;
+ border-radius:50%;background:#ff7900;
+ color:white;font-size:48px;
+ box-shadow:0 5px 20px #ff790055;
+}
+.modal{
+ display:none;position:fixed;inset:0;
+ background:#000c;z-index:5;
+ align-items:center;justify-content:center;padding:20px;
+}
+.panel{
+ background:#171717;border:1px solid #333;
+ border-radius:18px;padding:22px;width:100%;max-width:350px;
+}
+.panel h3{margin-top:0}
+.choice,.action{
+ width:100%;padding:15px;margin:7px 0;
+ background:#292929;color:white;border:1px solid #444;
+ border-radius:12px;font-size:15px;text-align:left;
+}
+.action.primary{background:#ff7900;border:0;text-align:center}
+input{
+ width:100%;padding:13px;border-radius:10px;
+ background:#080808;color:white;border:1px solid #555;
+ margin:10px 0;
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="menu">☰</div>
+ <div class="logo">IBRO <span>SPACE</span></div>
+</header>
+<main>
+ <h2>My cloned apps</h2>
+ <div id="grid"></div>
+</main>
+<button class="add" onclick="openModal()">+</button>
+
+<div class="modal" id="modal">
+ <div class="panel">
+  <h3 id="modalTitle">Create a new clone</h3>
+  <div id="choices">
+   <button class="choice" onclick="createClone('Facebook Lite')">🔵 Facebook Lite</button>
+   <button class="choice" onclick="createClone('Instagram')">📸 Instagram</button>
+  </div>
+  <div id="renameArea" style="display:none">
+   <input id="newName" placeholder="Enter new name">
+   <button class="action primary" onclick="saveRename()">Save name</button>
+   <button class="action" onclick="deleteClone()">Delete clone</button>
+  </div>
+  <button class="action" onclick="closeModal()">Cancel</button>
+ </div>
+</div>
+<script>
+let clones=JSON.parse(localStorage.getItem('ibroClones')||'[]');
+let selected=-1;
+function save(){
+ localStorage.setItem('ibroClones',JSON.stringify(clones));
+ render();
+}
+function render(){
+ const grid=document.getElementById('grid');
+ grid.innerHTML='';
+ clones.forEach((c,i)=>{
+  const app=document.createElement('div');
+  app.className='app';
+  const icon=document.createElement('div');
+  icon.className='app-icon'+(c.type==='Instagram'?' instagram':'');
+  icon.textContent=c.type==='Instagram'?'◎':'f';
+  const num=document.createElement('span');
+  num.className='number';num.textContent=i+1;
+  icon.appendChild(num);
+  const name=document.createElement('div');
+  name.className='name';name.textContent=c.name;
+  app.append(icon,name);
+  app.onclick=()=>manage(i);
+  grid.appendChild(app);
+ });
+}
+function openModal(){
+ selected=-1;
+ document.getElementById('modalTitle').textContent='Create a new clone';
+ document.getElementById('choices').style.display='block';
+ document.getElementById('renameArea').style.display='none';
+ document.getElementById('modal').style.display='flex';
+}
+function closeModal(){
+ document.getElementById('modal').style.display='none';
+}
+function createClone(type){
+ const count=clones.filter(c=>c.type===type).length+1;
+ clones.push({type,name:type==='Facebook Lite'?'Lite ('+count+')':'Instagram ('+count+')'});
+ save();closeModal();
+}
+function manage(i){
+ selected=i;
+ document.getElementById('modalTitle').textContent='Manage clone';
+ document.getElementById('choices').style.display='none';
+ document.getElementById('renameArea').style.display='block';
+ document.getElementById('newName').value=clones[i].name;
+ document.getElementById('modal').style.display='flex';
+}
+function saveRename(){
+ const name=document.getElementById('newName').value.trim();
+ if(name&&selected>=0){clones[selected].name=name;save();closeModal();}
+}
+function deleteClone(){
+ if(selected>=0){clones.splice(selected,1);save();closeModal();}
+}
+render();
+</script>
+</body>
+    </html>
+    
